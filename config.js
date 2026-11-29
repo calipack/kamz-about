@@ -51,6 +51,10 @@ window.SITE_CONFIG = {
      the email above. If both are empty, the form says it is not set up. */
   contactEndpoint: "",
 
+  /* Set to true to show a small line at the bottom of the page with what Lanyard is sending
+     (status, whether Spotify is detected, or an error). Turn it back off when everything works. */
+  debug: false,
+
   /* Clock next to your status. e.g. "Europe/London". Empty = visitor's clock. */
   timeZone: undefined,
 
