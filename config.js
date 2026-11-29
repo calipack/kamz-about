@@ -20,7 +20,7 @@ window.SITE_CONFIG = {
 
   /* true  = once Discord connects, your real Discord display name and username replace the two above.
      false = always show exactly the display and username written above. */
-  useDiscordNames: false,
+  useDiscordNames: true,
 
   /* NAME FONT
      The name uses "Bowlby One" as a stand-in. To use a different font file (for example
@@ -42,7 +42,7 @@ window.SITE_CONFIG = {
      someone could spam it. If that happens, delete the webhook and make a new
      one, or send through a small proxy (Cloudflare Worker) via contactEndpoint.
      Takes priority over contactEndpoint and email. */
-  discordWebhook: "",
+  discordWebhook: "https://discord.com/api/webhooks/1576409093835591741/6eJq7GihBqoEKHRmNDuWw9012vmBHUKygcmM7PIUIySQFHHoowPGIvkdkv69RGmzgzU1",
 
   /* CONTACT FORM ("send me something")
      Messages need somewhere to go. Easiest: make a free form at formspree.io
@@ -53,7 +53,7 @@ window.SITE_CONFIG = {
 
   /* Set to true to show a small line at the bottom of the page with what Lanyard is sending
      (status, whether Spotify is detected, or an error). Turn it back off when everything works. */
-  debug: false,
+  debug: true,
 
   /* Clock next to your status. e.g. "Europe/London". Empty = visitor's clock. */
   timeZone: undefined,
