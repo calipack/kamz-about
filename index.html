@@ -265,7 +265,7 @@ function avatarUrl(u){
 
 function apply(d){
   var u=d.discord_user||{};
-  dbg("status: "+d.discord_status+" | spotify: "+(spotifyOf(d)?"playing":"none")+" | activities: "+((d.activities||[]).length));
+  dbg("status: "+d.discord_status+" | spotify: "+(spotifyOf(d)?"playing":"none")+" | activities: "+((d.activities||[]).map(function(a){return a.name+"("+a.type+")"}).join(", ")||"none"));
   setProfile({
     display:(CONFIG.useDiscordNames&&(u.global_name||u.display_name||u.username))||CONFIG.display,
     username:(CONFIG.useDiscordNames&&u.username)||CONFIG.username,
