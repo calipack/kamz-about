@@ -20,7 +20,7 @@ window.SITE_CONFIG = {
 
   /* true  = once Discord connects, your real Discord display name and username replace the two above.
      false = always show exactly the display and username written above. */
-  useDiscordNames: true,
+  useDiscordNames: false,
 
   /* NAME FONT
      The name uses "Bowlby One" as a stand-in. To use a different font file (for example
