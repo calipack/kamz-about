@@ -265,7 +265,6 @@ function avatarUrl(u){
 
 function apply(d){
   var u=d.discord_user||{};
-  dbg("status: "+d.discord_status+" | spotify: "+(spotifyOf(d)?"playing":"none")+" | activities: "+((d.activities||[]).map(function(a){return a.name+"("+a.type+")"}).join(", ")||"none"));
   setProfile({
     display:(CONFIG.useDiscordNames&&(u.global_name||u.display_name||u.username))||CONFIG.display,
     username:(CONFIG.useDiscordNames&&u.username)||CONFIG.username,
@@ -276,7 +275,7 @@ function apply(d){
     if(img.dataset.src!==url){img.dataset.src=url;img.onload=function(){img.hidden=false;$("picfb").hidden=true};img.src=url;}
   }
   setStatus(d.discord_status);
-  var sx=spotifyOf(d),live0=!!(sx&&sx.timestamps.end>=Date.now()-20000);
+  var sx=spotifyOf(d),live0=!!sx;
   setSpotify(CONFIG.spotify.show&&live0?sx:null);
   var line="not listening to anything",acts=d.activities||[],i,a;
   if(live0){line="listening to "+sx.song+" by "+sx.artist.replace(/;/g,",");}
@@ -286,6 +285,10 @@ function apply(d){
   }
   $("listen").textContent=line;
   $("listen").hidden=!!sp||line==="not listening to anything";
+  if(CONFIG.debug){
+    var nb=$("np"),cs=getComputedStyle(nb),rc=nb.getBoundingClientRect();
+    dbg("status: "+d.discord_status+" | spotify: "+(sx?"playing, ends in "+Math.round((sx.timestamps.end-Date.now())/1000)+"s":"none")+" | activities: "+((d.activities||[]).map(function(a){return a.name+"("+a.type+")"}).join(", ")||"none")+" | card: "+(nb.hidden?"hidden":"shown "+cs.display+" op "+cs.opacity+" "+cs.visibility+" at "+Math.round(rc.x)+","+Math.round(rc.y)+" size "+Math.round(rc.width)+"x"+Math.round(rc.height)+" screen "+innerWidth+"x"+innerHeight));
+  }
 }
 
 /* Discord sync through Lanyard (api.lanyard.rest). Refreshes every 10 seconds. */
@@ -346,7 +349,6 @@ function getLyrics(s){
 }
 function setSpotify(s){
   var box=$("np");
-  if(s&&s.timestamps&&s.timestamps.end<Date.now()-20000)s=null; /* song already ended: stale presence */
   $("listen").hidden=!!s;
   if(!s){sp=null;lines=[];box.hidden=true;return;}
   var prev=sp&&sp.track_id;
@@ -363,8 +365,7 @@ function setSpotify(s){
 }
 setInterval(function(){
   if(!sp)return;
-  var st=sp.timestamps.start,len=sp.timestamps.end-st,pos=Date.now()-st;
-  if(pos>len+20000){setSpotify(null);return;}
+  var st=sp.timestamps.start,len=sp.timestamps.end-st,pos=Math.min(Math.max(Date.now()-st,0),len);
   $("npbar").style.width=Math.min(100,Math.max(0,pos/len*100))+"%";
   $("nptime").textContent=fmt(pos)+" / "+fmt(len);
   var p=pos+CONFIG.spotify.lyricsOffset,idx=-1,i;
