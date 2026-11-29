@@ -53,7 +53,7 @@ window.SITE_CONFIG = {
 
   /* Set to true to show a small line at the bottom of the page with what Lanyard is sending
      (status, whether Spotify is detected, or an error). Turn it back off when everything works. */
-  debug: false,
+  debug: true,
 
   /* Clock next to your status. e.g. "Europe/London". Empty = visitor's clock. */
   timeZone: undefined,
