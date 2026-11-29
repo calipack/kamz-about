@@ -20,7 +20,7 @@ window.SITE_CONFIG = {
 
   /* true  = once Discord connects, your real Discord display name and username replace the two above.
      false = always show exactly the display and username written above. */
-  useDiscordNames: true,
+  useDiscordNames: false,
 
   /* NAME FONT
      The name uses "Bowlby One" as a stand-in. To use a different font file (for example
@@ -53,7 +53,7 @@ window.SITE_CONFIG = {
 
   /* Set to true to show a small line at the bottom of the page with what Lanyard is sending
      (status, whether Spotify is detected, or an error). Turn it back off when everything works. */
-  debug: true,
+  debug: false,
 
   /* Clock next to your status. e.g. "Europe/London". Empty = visitor's clock. */
   timeZone: undefined,
