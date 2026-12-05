@@ -93,6 +93,33 @@ $("splash").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key==="
 document.addEventListener("pointerdown",unlock,{once:true});
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&unlocked&&cur&&au.paused&&!vp.hidden){var p=au.play();if(p&&p.catch)p.catch(function(){})}});
 
+/* ---------- stale-update guard + clock calibration ----------
+   Lanyard's REST poll can return an OLD song after the websocket already showed the new one,
+   which made the card jump to "end of song". Old/ended data is now ignored, and your device
+   clock offset vs Discord is measured on each song change and applied to the timestamps. */
+var skew=parseInt(rd("skew","0"),10)||0,_apply=window.apply;
+function shift(t){if(t&&!t._k){t.start+=skew;if(t.end)t.end+=skew;t._k=1}}
+window.apply=function(d){
+  var x=spotifyOf(d),now=Date.now();
+  if(x){
+    var raw=x.timestamps.start;
+    if(sp&&sp.track_id!==x.track_id){
+      if(raw+skew<sp.timestamps.start)return;
+      var age=now-raw;
+      if(Math.abs(age)<120000){skew=age-600;wr("skew",skew)}
+    }
+    shift(d.spotify&&d.spotify.timestamps);
+    (d.activities||[]).forEach(function(a){if(a.type===2)shift(a.timestamps)});
+    shift(x.timestamps);
+    if(x.timestamps.end&&x.timestamps.end<now-1500){
+      if(sp)return;
+      d.spotify=null;
+      d.activities=(d.activities||[]).filter(function(a){return a.type!==2});
+    }
+  }
+  _apply(d);
+};
+
 /* ---------- lyrics: stricter, multi-step lookup so it finds the right synced version ---------- */
 window.getLyrics=function(s){
   var key=s.track_id;
@@ -100,7 +127,8 @@ window.getLyrics=function(s){
   if(!CONFIG.spotify.lyrics){LYRIC_CACHE[key]=[];return}
   var a1=s.artist.split(";")[0].trim(),dur=Math.round((s.timestamps.end-s.timestamps.start)/1000),
       ct=cleanTitle(s.song)||s.song,E=encodeURIComponent,b="https://lrclib.net/api/";
-  function done(l){LYRIC_CACHE[key]=l;if(sp&&sp.track_id===key){lines=l;lastKey=""}}
+  var failed=false,retried=false;
+  function done(l,keep){if(!keep)LYRIC_CACHE[key]=l;if(sp&&sp.track_id===key){lines=l;lastKey=""}}
   function syn(j){return j&&j.syncedLyrics?j:null}
   var tries=[
     function(){return getJSON(b+"get?track_name="+E(s.song)+"&artist_name="+E(a1)+"&album_name="+E(s.album||"")+"&duration="+dur).then(syn)},
@@ -109,8 +137,11 @@ window.getLyrics=function(s){
     function(){return getJSON(b+"search?q="+E(ct+" "+a1)).then(function(l){return pickSynced(l,dur)})}
   ];
   (function next(i){
-    if(i>=tries.length)return done([]);
-    tries[i]().then(function(j){j?done(parseLrc(j.syncedLyrics)):next(i+1)},function(){next(i+1)});
+    if(i>=tries.length){
+      if(failed&&!retried){retried=true;done([],true);return setTimeout(function(){if(sp&&sp.track_id===key)next(0)},4000)}
+      return done([]);
+    }
+    tries[i]().then(function(j){j?done(parseLrc(j.syncedLyrics)):next(i+1)},function(){failed=true;next(i+1)});
   })(0);
 };
 
